@@ -3,7 +3,11 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 import { createDb } from "@sem-agency/db";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { sitesRouter } from "./routes/sites.js";
 import { agentsRouter } from "./routes/agents.js";
 import { pipelineRouter } from "./routes/pipeline.js";
@@ -24,6 +28,14 @@ if (!fs.existsSync(dataDir)) {
 }
 
 const db = createDb(DB_URL);
+
+// Auto-migrate on startup
+const migrationsPath = path.resolve(__dirname, "../../packages/db/drizzle");
+if (fs.existsSync(migrationsPath)) {
+  migrate(db, { migrationsFolder: migrationsPath });
+  console.log("Database migrations applied.");
+}
+
 const app = express();
 
 app.use(cors());
