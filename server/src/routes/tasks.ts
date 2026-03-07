@@ -3,12 +3,12 @@ import { eq, and, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { tasks, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List tasks for a site
 router.get("/", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId } = req.params;
+  const siteId = (req.params as any).siteId;
   const status = req.query.status as string | undefined;
   const limit = parseInt(req.query.limit as string) || 50;
 
@@ -40,7 +40,7 @@ router.post("/", (req, res) => {
   db.insert(tasks)
     .values({
       id,
-      siteId: req.params.siteId,
+      siteId: (req.params as any).siteId,
       taskType: req.body.taskType,
       payload: JSON.stringify(req.body.payload || {}),
       priority: req.body.priority || 1,
@@ -53,7 +53,7 @@ router.post("/", (req, res) => {
 // Claim next pending task (used by heartbeat)
 router.post("/claim", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId } = req.params;
+  const siteId = (req.params as any).siteId;
 
   // Get highest priority pending task
   const task = db

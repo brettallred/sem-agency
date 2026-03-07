@@ -65,7 +65,21 @@ curl -X POST {API_URL}/api/sites/{siteId}/reports \
 
 ## Tools Available
 
-- PageSpeed Insights API (if PAGESPEED_API_KEY configured)
-- Google Search Console (if GSC credentials configured)
-- Ahrefs MCP (if AHREFS_MCP_KEY configured)
 - `curl` for HTTP checks and API calls
+
+### PageSpeed Insights (if PAGESPEED_API_KEY configured)
+
+```bash
+curl 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=URL&key=$PAGESPEED_API_KEY&strategy=mobile&category=performance'
+```
+
+Key metrics in response: `lighthouseResult.categories.performance.score`, `lighthouseResult.audits.largest-contentful-paint`, `lighthouseResult.audits.cumulative-layout-shift`, `lighthouseResult.audits.server-response-time`
+
+### Ahrefs MCP (if AHREFS_MCP_KEY configured)
+
+```bash
+curl -X POST https://api.ahrefs.com/mcp/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer $AHREFS_MCP_KEY' \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"site_audit_overview","arguments":{"target":"DOMAIN"}},"id":1}'
+```

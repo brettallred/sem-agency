@@ -4,7 +4,7 @@ import { nanoid } from "nanoid";
 import { sites, agents, scheduledJobs, type Db } from "@sem-agency/db";
 import type { AgentType } from "@sem-agency/shared";
 
-const router = Router();
+const router: Router = Router();
 
 const DEFAULT_AGENTS: { type: AgentType; name: string; model: string }[] = [
   { type: "strategist", name: "Strategist", model: "opus" },

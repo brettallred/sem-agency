@@ -3,7 +3,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { linkProspects, outreachCampaigns, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List link prospects
 router.get("/prospects", (req, res) => {
@@ -11,7 +11,7 @@ router.get("/prospects", (req, res) => {
   const result = db
     .select()
     .from(linkProspects)
-    .where(eq(linkProspects.siteId, req.params.siteId))
+    .where(eq(linkProspects.siteId, (req.params as any).siteId))
     .orderBy(desc(linkProspects.createdAt))
     .all();
   res.json({ data: result, total: result.length });
@@ -24,7 +24,7 @@ router.post("/prospects", (req, res) => {
   db.insert(linkProspects)
     .values({
       id,
-      siteId: req.params.siteId,
+      siteId: (req.params as any).siteId,
       domain: req.body.domain,
       domainRating: req.body.domainRating,
       monthlyTraffic: req.body.monthlyTraffic,
@@ -61,7 +61,7 @@ router.get("/outreach", (req, res) => {
   const result = db
     .select()
     .from(outreachCampaigns)
-    .where(eq(outreachCampaigns.siteId, req.params.siteId))
+    .where(eq(outreachCampaigns.siteId, (req.params as any).siteId))
     .orderBy(desc(outreachCampaigns.createdAt))
     .all();
   res.json({ data: result, total: result.length });
@@ -74,7 +74,7 @@ router.post("/outreach", (req, res) => {
   db.insert(outreachCampaigns)
     .values({
       id,
-      siteId: req.params.siteId,
+      siteId: (req.params as any).siteId,
       prospectId: req.body.prospectId,
       prospectDomain: req.body.prospectDomain,
       sequenceNumber: req.body.sequenceNumber || 1,

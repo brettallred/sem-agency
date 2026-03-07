@@ -61,6 +61,25 @@ curl -X POST {API_URL}/api/sites/{siteId}/links/prospects \
 
 ## Tools Available
 
-- Ahrefs MCP (if AHREFS_MCP_KEY configured)
-- SerpApi (if SERPAPI_API_KEY configured)
 - `curl` for website analysis and API calls
+
+### Ahrefs MCP (if AHREFS_MCP_KEY configured)
+
+```bash
+curl -X POST https://api.ahrefs.com/mcp/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer $AHREFS_MCP_KEY' \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"TOOL_NAME","arguments":{...}},"id":1}'
+```
+
+Key tools:
+- `site_explorer_backlinks` — `{"target":"domain","limit":50}`
+- `site_explorer_referring_domains` — `{"target":"domain","limit":50}`
+- `site_explorer_overview` — `{"target":"domain"}` (returns DR, traffic)
+- `site_explorer_organic_keywords` — `{"target":"domain","limit":50,"country":"us"}`
+
+### SerpApi (if SERPAPI_API_KEY configured)
+
+```bash
+curl 'https://serpapi.com/search.json?q=QUERY&api_key=$SERPAPI_API_KEY&engine=google&num=10'
+```

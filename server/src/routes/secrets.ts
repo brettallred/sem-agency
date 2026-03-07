@@ -3,11 +3,12 @@ import { eq, and } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { siteSecrets, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List secrets for a site (keys only, no values)
 router.get("/", (req, res) => {
   const db: Db = (req as any).db;
+  const siteId = (req.params as any).siteId;
   const secrets = db
     .select({
       id: siteSecrets.id,
@@ -16,13 +17,13 @@ router.get("/", (req, res) => {
       updatedAt: siteSecrets.updatedAt,
     })
     .from(siteSecrets)
-    .where(eq(siteSecrets.siteId, req.params.siteId))
+    .where(eq(siteSecrets.siteId, siteId))
     .all();
 
   // Mask values — only show that they exist
   const masked = secrets.map((s) => ({
     ...s,
-    siteId: req.params.siteId,
+    siteId,
     hasValue: true,
   }));
   res.json({ data: masked, total: masked.length });
@@ -31,7 +32,7 @@ router.get("/", (req, res) => {
 // Set a secret (upsert)
 router.put("/:key", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId } = req.params;
+  const siteId = (req.params as any).siteId;
   const key = req.params.key;
   const { value } = req.body;
 
@@ -71,7 +72,7 @@ router.delete("/:key", (req, res) => {
   db.delete(siteSecrets)
     .where(
       and(
-        eq(siteSecrets.siteId, req.params.siteId),
+        eq(siteSecrets.siteId, (req.params as any).siteId),
         eq(siteSecrets.key, req.params.key)
       )
     )
@@ -87,7 +88,7 @@ router.get("/:key/value", (req, res) => {
     .from(siteSecrets)
     .where(
       and(
-        eq(siteSecrets.siteId, req.params.siteId),
+        eq(siteSecrets.siteId, (req.params as any).siteId),
         eq(siteSecrets.key, req.params.key)
       )
     )

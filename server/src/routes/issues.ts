@@ -3,12 +3,12 @@ import { eq, and, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { technicalIssues, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List technical issues
 router.get("/", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId } = req.params;
+  const siteId = (req.params as any).siteId;
   const status = req.query.status as string | undefined;
 
   let result;
@@ -37,7 +37,7 @@ router.post("/", (req, res) => {
   db.insert(technicalIssues)
     .values({
       id,
-      siteId: req.params.siteId,
+      siteId: (req.params as any).siteId,
       issue: req.body.issue,
       severity: req.body.severity,
       category: req.body.category,

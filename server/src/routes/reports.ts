@@ -3,7 +3,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { reports, performanceLogs, competitorSnapshots, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List reports
 router.get("/", (req, res) => {
@@ -16,7 +16,7 @@ router.get("/", (req, res) => {
     result = db
       .select()
       .from(reports)
-      .where(and(eq(reports.siteId, req.params.siteId), eq(reports.reportType, type as any)))
+      .where(and(eq(reports.siteId, (req.params as any).siteId), eq(reports.reportType, type as any)))
       .orderBy(desc(reports.createdAt))
       .limit(limit)
       .all();
@@ -24,7 +24,7 @@ router.get("/", (req, res) => {
     result = db
       .select()
       .from(reports)
-      .where(eq(reports.siteId, req.params.siteId))
+      .where(eq(reports.siteId, (req.params as any).siteId))
       .orderBy(desc(reports.createdAt))
       .limit(limit)
       .all();
@@ -39,7 +39,7 @@ router.post("/", (req, res) => {
   db.insert(reports)
     .values({
       id,
-      siteId: req.params.siteId,
+      siteId: (req.params as any).siteId,
       reportType: req.body.reportType,
       reportDate: req.body.reportDate || new Date().toISOString().split("T")[0],
       metrics: JSON.stringify(req.body.metrics || {}),
@@ -56,7 +56,7 @@ router.get("/performance", (req, res) => {
   const result = db
     .select()
     .from(performanceLogs)
-    .where(eq(performanceLogs.siteId, req.params.siteId))
+    .where(eq(performanceLogs.siteId, (req.params as any).siteId))
     .orderBy(desc(performanceLogs.createdAt))
     .limit(50)
     .all();
@@ -69,7 +69,7 @@ router.get("/competitors", (req, res) => {
   const result = db
     .select()
     .from(competitorSnapshots)
-    .where(eq(competitorSnapshots.siteId, req.params.siteId))
+    .where(eq(competitorSnapshots.siteId, (req.params as any).siteId))
     .orderBy(desc(competitorSnapshots.snapshotDate))
     .limit(50)
     .all();

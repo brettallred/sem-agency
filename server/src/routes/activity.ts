@@ -3,7 +3,7 @@ import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { activityLog, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List activity for a site
 router.get("/", (req, res) => {
@@ -12,7 +12,7 @@ router.get("/", (req, res) => {
   const result = db
     .select()
     .from(activityLog)
-    .where(eq(activityLog.siteId, req.params.siteId))
+    .where(eq(activityLog.siteId, (req.params as any).siteId))
     .orderBy(desc(activityLog.createdAt))
     .limit(limit)
     .all();
@@ -26,7 +26,7 @@ router.post("/", (req, res) => {
   db.insert(activityLog)
     .values({
       id,
-      siteId: req.params.siteId,
+      siteId: (req.params as any).siteId,
       actor: req.body.actor || "unknown",
       actorType: req.body.actorType || "agent",
       action: req.body.action || "",

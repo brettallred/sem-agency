@@ -3,12 +3,12 @@ import { eq, and, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { pipelineItems, contentRequests, tasks, type Db } from "@sem-agency/db";
 
-const router = Router({ mergeParams: true });
+const router: Router = Router({ mergeParams: true });
 
 // List pipeline items for a site
 router.get("/", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId } = req.params;
+  const siteId = (req.params as any).siteId;
   const state = req.query.state as string | undefined;
 
   let query = db.select().from(pipelineItems).where(eq(pipelineItems.siteId, siteId));
@@ -29,7 +29,7 @@ router.get("/:itemId", (req, res) => {
   const item = db
     .select()
     .from(pipelineItems)
-    .where(and(eq(pipelineItems.siteId, req.params.siteId), eq(pipelineItems.id, req.params.itemId)))
+    .where(and(eq(pipelineItems.siteId, (req.params as any).siteId), eq(pipelineItems.id, req.params.itemId)))
     .get();
   if (!item) return res.status(404).json({ error: "not_found", message: "Pipeline item not found" });
   res.json({ data: item });
@@ -38,7 +38,7 @@ router.get("/:itemId", (req, res) => {
 // Create pipeline item (manual brief)
 router.post("/", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId } = req.params;
+  const siteId = (req.params as any).siteId;
   const id = nanoid();
   const briefId = nanoid(8);
 
@@ -69,7 +69,8 @@ router.post("/", (req, res) => {
 // Update pipeline item state (approve, reject, etc.)
 router.patch("/:itemId", (req, res) => {
   const db: Db = (req as any).db;
-  const { siteId, itemId } = req.params;
+  const siteId = (req.params as any).siteId;
+  const { itemId } = req.params;
   const updates: Record<string, any> = { updatedAt: new Date().toISOString() };
 
   // Copy over allowed fields
@@ -139,7 +140,7 @@ router.get("/content-requests", (req, res) => {
   const result = db
     .select()
     .from(contentRequests)
-    .where(eq(contentRequests.siteId, req.params.siteId))
+    .where(eq(contentRequests.siteId, (req.params as any).siteId))
     .orderBy(desc(contentRequests.createdAt))
     .all();
   res.json({ data: result, total: result.length });

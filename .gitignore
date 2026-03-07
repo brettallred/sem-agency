@@ -2,7 +2,10 @@ node_modules/
 dist/
 .env
 *.db
+*.db-shm
+*.db-wal
 *.db-journal
 data/
+**/data/*.json
 .DS_Store
 *.log

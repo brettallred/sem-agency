@@ -54,8 +54,30 @@ When generating a brief, output a JSON object:
 ## Tools Available
 
 - `curl` — to call the SEM Agency API for reading/writing data
-- Ahrefs MCP tools (if AHREFS_MCP_KEY is configured)
-- SerpApi (if SERPAPI_API_KEY is configured)
+
+### Ahrefs MCP (if AHREFS_MCP_KEY is configured)
+
+Call Ahrefs via their Remote MCP endpoint:
+
+```bash
+curl -X POST https://api.ahrefs.com/mcp/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer $AHREFS_MCP_KEY' \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"TOOL_NAME","arguments":{...}},"id":1}'
+```
+
+Available tools: `site_explorer_organic_keywords`, `site_explorer_overview`, `site_explorer_backlinks`, `site_explorer_referring_domains`, `keywords_explorer_overview`, `site_audit_overview`
+
+### SerpApi (if SERPAPI_API_KEY is configured)
+
+```bash
+curl 'https://serpapi.com/search.json?q=QUERY&api_key=$SERPAPI_API_KEY&engine=google&num=10&gl=us&hl=en'
+```
+
+For Google Trends:
+```bash
+curl 'https://serpapi.com/search.json?q=KEYWORD&api_key=$SERPAPI_API_KEY&engine=google_trends&data_type=TIMESERIES'
+```
 
 ## Content Policy
 

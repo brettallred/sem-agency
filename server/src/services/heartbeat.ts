@@ -11,6 +11,7 @@ import {
   tasks,
   pipelineItems,
   activityLog,
+  siteSecrets,
   type Db,
 } from "@sem-agency/db";
 
@@ -106,7 +107,7 @@ export async function executeHeartbeat(
   const agent = db
     .select()
     .from(agents)
-    .where(and(eq(agents.siteId, siteId), eq(agents.type, agentType)))
+    .where(and(eq(agents.siteId, siteId), eq(agents.type, agentType as any)))
     .get();
 
   if (!agent || agent.status !== "active") {
@@ -299,10 +300,13 @@ function buildAgentPrompt(
     taskContext += `\n**Additional Context:**\n\`\`\`json\n${JSON.stringify(extraPayload, null, 2)}\n\`\`\`\n`;
   }
 
+  // Build integration credentials section
+  const integrationCreds = buildIntegrationCredentials(db, site.id, agent.type);
+
   // API instructions for the agent to report back
   const apiInstructions = buildApiInstructions(site.id, task.id);
 
-  return `${agentPrompt}\n\n---\n\n${siteContext}\n\n${taskContext}\n\n${apiInstructions}`;
+  return `${agentPrompt}\n\n---\n\n${siteContext}\n\n${taskContext}\n\n${integrationCreds}\n\n${apiInstructions}`;
 }
 
 function buildSiteContext(site: any): string {
@@ -334,6 +338,48 @@ function buildSiteContext(site: any): string {
   }
 
   return ctx;
+}
+
+// Which integrations each agent type needs
+const AGENT_INTEGRATIONS: Record<string, string[]> = {
+  strategist: ["SERPAPI_API_KEY", "AHREFS_MCP_KEY"],
+  writer: ["SERPAPI_API_KEY"],
+  editor: ["SERPAPI_API_KEY"],
+  technical_seo: ["PAGESPEED_API_KEY", "AHREFS_MCP_KEY", "GSC_SITE_URL"],
+  analytics: ["GA4_PROPERTY_ID", "SERPAPI_API_KEY"],
+  web_developer: ["ECC_BLOG_API_SECRET", "BLOG_API_URL", "CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"],
+  link_builder: ["AHREFS_MCP_KEY", "SERPAPI_API_KEY"],
+  link_outreach: ["SERPAPI_API_KEY"],
+};
+
+function buildIntegrationCredentials(db: Db, siteId: string, agentType: string): string {
+  const neededKeys = AGENT_INTEGRATIONS[agentType] || [];
+  if (neededKeys.length === 0) return "";
+
+  // Also include global env-level defaults
+  const secrets = db
+    .select()
+    .from(siteSecrets)
+    .where(eq(siteSecrets.siteId, siteId))
+    .all();
+
+  const secretMap: Record<string, string> = {};
+  for (const s of secrets) {
+    secretMap[s.key] = s.value;
+  }
+
+  // Fall back to process.env for keys not in site secrets
+  const creds: string[] = [];
+  for (const key of neededKeys) {
+    const value = secretMap[key] || process.env[key];
+    if (value) {
+      creds.push(`- **${key}:** \`${value}\``);
+    }
+  }
+
+  if (creds.length === 0) return "";
+
+  return `## Integration Credentials\n\nUse these credentials when calling external APIs:\n\n${creds.join("\n")}\n`;
 }
 
 function buildApiInstructions(siteId: string, taskId: string): string {
