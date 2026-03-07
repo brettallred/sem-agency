@@ -1,0 +1,60 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import path from "path";
+import fs from "fs";
+import { createDb } from "@sem-agency/db";
+import { sitesRouter } from "./routes/sites.js";
+import { agentsRouter } from "./routes/agents.js";
+import { pipelineRouter } from "./routes/pipeline.js";
+import { tasksRouter } from "./routes/tasks.js";
+import { issuesRouter } from "./routes/issues.js";
+import { linksRouter } from "./routes/links.js";
+import { reportsRouter } from "./routes/reports.js";
+import { activityRouter } from "./routes/activity.js";
+import { initScheduler } from "./services/scheduler.js";
+
+const PORT = parseInt(process.env.PORT || "3100", 10);
+const DB_URL = process.env.DATABASE_URL || "file:./data/sem-agency.db";
+
+// Ensure data directory exists
+const dataDir = path.resolve("data");
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+
+const db = createDb(DB_URL);
+const app = express();
+
+app.use(cors());
+app.use(express.json({ limit: "10mb" }));
+
+// Inject db into request
+app.use((req, _res, next) => {
+  (req as any).db = db;
+  next();
+});
+
+// API routes
+app.use("/api/sites", sitesRouter);
+app.use("/api/sites/:siteId/agents", agentsRouter);
+app.use("/api/sites/:siteId/pipeline", pipelineRouter);
+app.use("/api/sites/:siteId/tasks", tasksRouter);
+app.use("/api/sites/:siteId/issues", issuesRouter);
+app.use("/api/sites/:siteId/links", linksRouter);
+app.use("/api/sites/:siteId/reports", reportsRouter);
+app.use("/api/sites/:siteId/activity", activityRouter);
+
+// Serve UI in production
+const uiDist = path.resolve("../ui/dist");
+if (fs.existsSync(uiDist)) {
+  app.use(express.static(uiDist));
+  app.get("*", (_req, res) => {
+    res.sendFile(path.join(uiDist, "index.html"));
+  });
+}
+
+app.listen(PORT, () => {
+  console.log(`SEM Agency running at http://localhost:${PORT}`);
+  initScheduler(db);
+});
