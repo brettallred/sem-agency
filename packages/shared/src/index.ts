@@ -7,6 +7,9 @@ export interface Site {
   status: SiteStatus;
   contentPolicy: string | null;
   publishingInstructions: string | null;
+  competitors: string | null;
+  topicClusters: string | null;
+  targetProposedBriefs: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,6 +36,7 @@ export interface Agent {
   type: AgentType;
   name: string;
   status: AgentStatus;
+  model: string;
   lastHeartbeatAt: string | null;
   config: Record<string, unknown>;
   createdAt: string;

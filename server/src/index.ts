@@ -61,7 +61,7 @@ app.use("/api/sites/:siteId/activity", activityRouter);
 const uiDist = path.resolve("../ui/dist");
 if (fs.existsSync(uiDist)) {
   app.use(express.static(uiDist));
-  app.get("*", (_req, res) => {
+  app.get("{*path}", (_req, res) => {
     res.sendFile(path.join(uiDist, "index.html"));
   });
 }
