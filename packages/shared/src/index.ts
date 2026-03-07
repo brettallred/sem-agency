@@ -74,6 +74,12 @@ export interface PipelineItem {
   revisionCount: number;
   targetPublishDate: string | null;
   publishedUrl: string | null;
+  proposedAt: string | null;
+  approvedAt: string | null;
+  writingStartedAt: string | null;
+  reviewStartedAt: string | null;
+  cmoReviewAt: string | null;
+  publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

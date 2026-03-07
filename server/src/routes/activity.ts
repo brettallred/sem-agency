@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { eq, desc } from "drizzle-orm";
+import { nanoid } from "nanoid";
 import { activityLog, type Db } from "@sem-agency/db";
 
 const router = Router({ mergeParams: true });
@@ -16,6 +17,26 @@ router.get("/", (req, res) => {
     .limit(limit)
     .all();
   res.json({ data: result, total: result.length });
+});
+
+// Create activity entry (used by agents via API)
+router.post("/", (req, res) => {
+  const db: Db = (req as any).db;
+  const id = nanoid();
+  db.insert(activityLog)
+    .values({
+      id,
+      siteId: req.params.siteId,
+      actor: req.body.actor || "unknown",
+      actorType: req.body.actorType || "agent",
+      action: req.body.action || "",
+      entityType: req.body.entityType || "",
+      entityId: req.body.entityId || null,
+      details: req.body.details ? JSON.stringify(req.body.details) : null,
+    })
+    .run();
+  const entry = db.select().from(activityLog).where(eq(activityLog.id, id)).get();
+  res.status(201).json({ data: entry });
 });
 
 export { router as activityRouter };

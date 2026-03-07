@@ -16,6 +16,8 @@ import { issuesRouter } from "./routes/issues.js";
 import { linksRouter } from "./routes/links.js";
 import { reportsRouter } from "./routes/reports.js";
 import { activityRouter } from "./routes/activity.js";
+import { heartbeatRouter } from "./routes/heartbeat.js";
+import { secretsRouter } from "./routes/secrets.js";
 import { initScheduler } from "./services/scheduler.js";
 
 const PORT = parseInt(process.env.PORT || "3100", 10);
@@ -56,6 +58,8 @@ app.use("/api/sites/:siteId/issues", issuesRouter);
 app.use("/api/sites/:siteId/links", linksRouter);
 app.use("/api/sites/:siteId/reports", reportsRouter);
 app.use("/api/sites/:siteId/activity", activityRouter);
+app.use("/api/sites/:siteId/secrets", secretsRouter);
+app.use("/api/heartbeat", heartbeatRouter);
 
 // Serve UI in production
 const uiDist = path.resolve("../ui/dist");

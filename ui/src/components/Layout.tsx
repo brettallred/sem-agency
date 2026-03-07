@@ -11,6 +11,7 @@ import {
   Activity,
   Settings,
   Globe,
+  KeyRound,
 } from "lucide-react";
 
 const navItems = [
@@ -22,6 +23,7 @@ const navItems = [
   { to: "reports", label: "Reports", icon: BarChart3 },
   { to: "activity", label: "Activity", icon: Activity },
   { to: "settings", label: "Settings", icon: Settings },
+  { to: "secrets", label: "API Keys", icon: KeyRound },
 ];
 
 export function Layout() {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { pipelineApi } from "../api/pipeline";
 import { Plus, ChevronRight } from "lucide-react";
@@ -17,6 +17,7 @@ const STATES: { key: PipelineState; label: string; color: string }[] = [
 
 export function Pipeline() {
   const { siteId } = useParams<{ siteId: string }>();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
@@ -126,6 +127,7 @@ export function Pipeline() {
                   <PipelineCard
                     key={item.id}
                     item={item}
+                    onClick={() => navigate(`/site/${siteId}/pipeline/${item.id}`)}
                     onApprove={() =>
                       updateState.mutate({
                         itemId: item.id,
@@ -154,9 +156,11 @@ function getNextState(current: PipelineState): PipelineState {
 
 function PipelineCard({
   item,
+  onClick,
   onApprove,
 }: {
   item: any;
+  onClick: () => void;
   onApprove: () => void;
 }) {
   const canAdvance = ["proposed", "cmo_review", "ready_to_publish"].includes(
@@ -164,7 +168,10 @@ function PipelineCard({
   );
 
   return (
-    <div className="bg-white rounded border border-slate-200 p-3 text-sm">
+    <div
+      className="bg-white rounded border border-slate-200 p-3 text-sm cursor-pointer hover:border-blue-300 transition"
+      onClick={onClick}
+    >
       <div className="font-medium text-slate-900 mb-1 line-clamp-2">
         {item.title}
       </div>

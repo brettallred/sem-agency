@@ -2,8 +2,10 @@ import cron from "node-cron";
 import { nanoid } from "nanoid";
 import { eq, and } from "drizzle-orm";
 import { sites, scheduledJobs, tasks, type Db } from "@sem-agency/db";
+import { runHeartbeatCycle } from "./heartbeat.js";
 
 const activeJobs = new Map<string, cron.ScheduledTask>();
+let heartbeatEnabled = process.env.HEARTBEAT_ENABLED !== "false";
 
 export function initScheduler(db: Db) {
   console.log("Initializing scheduler...");
@@ -13,7 +15,19 @@ export function initScheduler(db: Db) {
     checkScheduledJobs(db);
   });
 
-  console.log("Scheduler initialized — checking jobs every minute.");
+  // Run heartbeat every 5 minutes (claims + executes pending tasks)
+  if (heartbeatEnabled) {
+    cron.schedule("*/5 * * * *", async () => {
+      try {
+        await runHeartbeatCycle(db);
+      } catch (err: any) {
+        console.error(`[scheduler] heartbeat error: ${err.message}`);
+      }
+    });
+    console.log("Scheduler initialized — jobs every minute, heartbeat every 5 minutes.");
+  } else {
+    console.log("Scheduler initialized — jobs every minute (heartbeat disabled).");
+  }
 }
 
 function checkScheduledJobs(db: Db) {
