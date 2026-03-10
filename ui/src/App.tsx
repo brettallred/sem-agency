@@ -5,6 +5,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Pipeline } from "./pages/Pipeline";
 import { PipelineDetail } from "./pages/PipelineDetail";
 import { Agents } from "./pages/Agents";
+import { AgentDetail } from "./pages/AgentDetail";
 import { Issues } from "./pages/Issues";
 import { LinkBuilding } from "./pages/LinkBuilding";
 import { Reports } from "./pages/Reports";
@@ -22,6 +23,7 @@ export function App() {
         <Route path="pipeline" element={<Pipeline />} />
         <Route path="pipeline/:itemId" element={<PipelineDetail />} />
         <Route path="agents" element={<Agents />} />
+        <Route path="agents/:agentId" element={<AgentDetail />} />
         <Route path="issues" element={<Issues />} />
         <Route path="links" element={<LinkBuilding />} />
         <Route path="reports" element={<Reports />} />

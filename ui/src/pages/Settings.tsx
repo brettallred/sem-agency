@@ -2,11 +2,31 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { sitesApi } from "../api/sites";
-import { Save, Globe } from "lucide-react";
+import MDEditor from "@uiw/react-md-editor";
+import {
+  Save,
+  Globe,
+  ListTree,
+  Shield,
+  BookOpen,
+  Swords,
+  Check,
+} from "lucide-react";
+
+const TABS = [
+  { id: "general", label: "General", icon: Globe },
+  { id: "competitors", label: "Competitors", icon: Swords },
+  { id: "clusters", label: "Topic Clusters", icon: ListTree },
+  { id: "policy", label: "Content Policy", icon: Shield },
+  { id: "publishing", label: "Publishing", icon: BookOpen },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
 
 export function Settings() {
   const { siteId } = useParams<{ siteId: string }>();
   const queryClient = useQueryClient();
+  const [tab, setTab] = useState<TabId>("general");
 
   const { data: res } = useQuery({
     queryKey: ["site", siteId],
@@ -67,124 +87,161 @@ export function Settings() {
   if (!site) return null;
 
   return (
-    <div className="max-w-3xl">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Site Settings</h1>
-        <button
-          onClick={() => save.mutate()}
-          disabled={save.isPending}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 disabled:opacity-50"
-        >
-          <Save className="w-4 h-4" />
-          {save.isPending ? "Saving..." : "Save"}
-        </button>
+    <div className="flex h-[calc(100vh-4rem)] -m-8">
+      {/* Secondary nav */}
+      <div className="w-52 shrink-0 border-r border-slate-200 bg-slate-50/50 flex flex-col">
+        <div className="px-5 pt-5 pb-3">
+          <h1 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+            Settings
+          </h1>
+        </div>
+        <nav className="flex-1 px-2 space-y-0.5">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-md transition-colors ${
+                tab === id
+                  ? "bg-white text-slate-900 shadow-sm font-medium"
+                  : "text-slate-500 hover:text-slate-700 hover:bg-white/60"
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="p-3 border-t border-slate-200">
+          <button
+            onClick={() => save.mutate()}
+            disabled={save.isPending}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-md hover:bg-slate-800 disabled:opacity-50 transition-colors"
+          >
+            {save.isSuccess ? (
+              <>
+                <Check className="w-4 h-4" />
+                Saved
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                {save.isPending ? "Saving..." : "Save Changes"}
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      {save.isSuccess && (
-        <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded text-sm text-green-700">
-          Settings saved successfully.
+      {/* Tab content */}
+      <div className="flex-1 min-w-0 overflow-auto">
+        <div className="h-full flex flex-col p-6 max-w-6xl">
+          {tab === "general" && (
+            <>
+              <TabHeader
+                title="General"
+                description="Basic site identity and status."
+              />
+              <div className="space-y-5 max-w-md">
+                <Field label="Site Name" value={name} onChange={setName} />
+                <Field label="Domain" value={domain} onChange={setDomain} />
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                    Status
+                  </label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                    className="px-3 py-2 border border-slate-300 rounded-md text-sm bg-white"
+                  >
+                    <option value="setup">Setup</option>
+                    <option value="active">Active</option>
+                    <option value="paused">Paused</option>
+                  </select>
+                </div>
+              </div>
+            </>
+          )}
+
+          {tab === "competitors" && (
+            <>
+              <TabHeader
+                title="Competitors"
+                description="One domain per line. Used by Link Builder and Strategist for competitive analysis."
+              />
+              <textarea
+                value={competitors}
+                onChange={(e) => setCompetitors(e.target.value)}
+                placeholder={"competitor1.com\ncompetitor2.com"}
+                className="flex-1 min-h-0 w-full px-4 py-3 border border-slate-300 rounded-md text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"
+              />
+            </>
+          )}
+
+          {tab === "clusters" && (
+            <>
+              <TabHeader
+                title="Topic Clusters"
+                description="One cluster per line. The Strategist assigns briefs to these clusters."
+              />
+              <textarea
+                value={topicClusters}
+                onChange={(e) => setTopicClusters(e.target.value)}
+                placeholder={"getting-started\nbest-practices\nadvanced-topics"}
+                className="flex-1 min-h-0 w-full px-4 py-3 border border-slate-300 rounded-md text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"
+              />
+            </>
+          )}
+
+          {tab === "policy" && (
+            <div data-color-mode="light" className="flex flex-col flex-1 min-h-0">
+              <TabHeader
+                title="Content Policy"
+                description="Markdown instructions injected into Writer and Editor agent prompts. Define language rules, tone, compliance requirements, and words to use or avoid."
+              />
+              <MDEditor
+                value={contentPolicy}
+                onChange={(val) => setContentPolicy(val || "")}
+                height="100%"
+                visibleDragbar={false}
+                preview="live"
+                className="flex-1 !border-slate-300"
+              />
+            </div>
+          )}
+
+          {tab === "publishing" && (
+            <div data-color-mode="light" className="flex flex-col flex-1 min-h-0">
+              <TabHeader
+                title="Publishing Instructions"
+                description="Markdown instructions for the Web Developer agent. Include API endpoints, authentication, git repos, CMS details, or custom publishing steps."
+              />
+              <MDEditor
+                value={publishingInstructions}
+                onChange={(val) => setPublishingInstructions(val || "")}
+                height="100%"
+                visibleDragbar={false}
+                preview="live"
+                className="flex-1 !border-slate-300"
+              />
+            </div>
+          )}
         </div>
-      )}
-
-      <div className="space-y-6">
-        {/* Basic info */}
-        <Section title="General">
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Site Name" value={name} onChange={setName} />
-            <Field label="Domain" value={domain} onChange={setDomain} />
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Status
-            </label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="px-3 py-2 border border-slate-300 rounded-md text-sm"
-            >
-              <option value="setup">Setup</option>
-              <option value="active">Active</option>
-              <option value="paused">Paused</option>
-            </select>
-          </div>
-        </Section>
-
-        {/* Competitors */}
-        <Section
-          title="Competitors"
-          description="One domain per line. Used by Link Builder and Strategist for competitive analysis."
-        >
-          <textarea
-            value={competitors}
-            onChange={(e) => setCompetitors(e.target.value)}
-            placeholder="competitor1.com&#10;competitor2.com"
-            rows={4}
-            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm font-mono"
-          />
-        </Section>
-
-        {/* Topic clusters */}
-        <Section
-          title="Topic Clusters"
-          description="One cluster per line. The Strategist assigns content to these clusters."
-        >
-          <textarea
-            value={topicClusters}
-            onChange={(e) => setTopicClusters(e.target.value)}
-            placeholder="getting-started&#10;best-practices&#10;advanced-topics"
-            rows={4}
-            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm font-mono"
-          />
-        </Section>
-
-        {/* Content policy */}
-        <Section
-          title="Content Policy"
-          description="Markdown instructions injected into the Writer and Editor agent prompts. Define language rules, tone guidelines, compliance requirements, and any words/phrases to always use or avoid."
-        >
-          <textarea
-            value={contentPolicy}
-            onChange={(e) => setContentPolicy(e.target.value)}
-            placeholder="## Tone&#10;Professional but approachable.&#10;&#10;## Always use&#10;- 'customers' not 'users'&#10;&#10;## Never use&#10;- Competitor names&#10;- Unverified claims"
-            rows={12}
-            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm font-mono"
-          />
-        </Section>
-
-        {/* Publishing instructions */}
-        <Section
-          title="Publishing Instructions"
-          description="Markdown instructions for the Web Developer agent on how to publish content to your site. Include API endpoints, authentication, git repos, CMS details, or any custom steps."
-        >
-          <textarea
-            value={publishingInstructions}
-            onChange={(e) => setPublishingInstructions(e.target.value)}
-            placeholder="## Publishing via Blog API&#10;&#10;POST https://example.com/api/articles&#10;Authorization: Bearer $BLOG_API_SECRET&#10;&#10;Body: { slug, title, content, meta_description, status }&#10;&#10;## Content types&#10;- blog_post → /blog/{slug}/&#10;- guide → /guides/{slug}/"
-            rows={12}
-            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm font-mono"
-          />
-        </Section>
       </div>
     </div>
   );
 }
 
-function Section({
+function TabHeader({
   title,
   description,
-  children,
 }: {
   title: string;
-  description?: string;
-  children: React.ReactNode;
+  description: string;
 }) {
   return (
-    <div className="bg-white rounded-lg border border-slate-200 p-6">
-      <h2 className="font-semibold text-slate-900 mb-1">{title}</h2>
-      {description && (
-        <p className="text-sm text-slate-500 mb-4">{description}</p>
-      )}
-      {children}
+    <div className="mb-4 shrink-0">
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <p className="text-sm text-slate-500 mt-0.5">{description}</p>
     </div>
   );
 }
@@ -200,14 +257,14 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-700 mb-1">
+      <label className="block text-sm font-medium text-slate-700 mb-1.5">
         {label}
       </label>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"
+        className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"
       />
     </div>
   );

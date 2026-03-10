@@ -16,6 +16,7 @@ export const agents = sqliteTable("agents", {
       "web_developer",
       "link_builder",
       "link_outreach",
+      "image_generator",
     ],
   }).notNull(),
   name: text("name").notNull(),

@@ -1,7 +1,7 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { agentsApi } from "../api/agents";
-import { Bot, Pause, Play } from "lucide-react";
+import { Bot, Pause, Play, Settings } from "lucide-react";
 
 const AGENT_DESCRIPTIONS: Record<string, string> = {
   strategist: "Keyword research, content briefs, and editorial strategy",
@@ -62,26 +62,35 @@ export function Agents() {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() =>
-                  toggleAgent.mutate({
-                    agentId: agent.id,
-                    status: agent.status === "active" ? "paused" : "active",
-                  })
-                }
-                className={`p-2 rounded-md transition ${
-                  agent.status === "active"
-                    ? "hover:bg-yellow-50 text-yellow-600"
-                    : "hover:bg-green-50 text-green-600"
-                }`}
-                title={agent.status === "active" ? "Pause" : "Resume"}
-              >
-                {agent.status === "active" ? (
-                  <Pause className="w-4 h-4" />
-                ) : (
-                  <Play className="w-4 h-4" />
-                )}
-              </button>
+              <div className="flex items-center gap-1">
+                <Link
+                  to={agent.id}
+                  className="p-2 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition"
+                  title="Configure prompt"
+                >
+                  <Settings className="w-4 h-4" />
+                </Link>
+                <button
+                  onClick={() =>
+                    toggleAgent.mutate({
+                      agentId: agent.id,
+                      status: agent.status === "active" ? "paused" : "active",
+                    })
+                  }
+                  className={`p-2 rounded-md transition ${
+                    agent.status === "active"
+                      ? "hover:bg-yellow-50 text-yellow-600"
+                      : "hover:bg-green-50 text-green-600"
+                  }`}
+                  title={agent.status === "active" ? "Pause" : "Resume"}
+                >
+                  {agent.status === "active" ? (
+                    <Pause className="w-4 h-4" />
+                  ) : (
+                    <Play className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <p className="text-sm text-slate-500 mb-3">

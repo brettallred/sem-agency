@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Agent, AgentRun, ApiResponse, ApiListResponse } from "@sem-agency/shared";
+import type { Agent, AgentRun, AgentPrompt, ApiResponse, ApiListResponse } from "@sem-agency/shared";
 
 export const agentsApi = {
   list: (siteId: string) =>
@@ -12,4 +12,6 @@ export const agentsApi = {
     api.get<ApiListResponse<AgentRun>>(
       `/sites/${siteId}/agents/${agentId}/runs?limit=${limit}`
     ),
+  getPrompt: (siteId: string, agentId: string) =>
+    api.get<ApiResponse<AgentPrompt>>(`/sites/${siteId}/agents/${agentId}/prompt`),
 };

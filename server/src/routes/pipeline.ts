@@ -54,9 +54,10 @@ router.post("/", (req, res) => {
       buyerJourneyStage: req.body.buyerJourneyStage || "awareness",
       topicCluster: req.body.topicCluster || "",
       contentType: req.body.contentType || "blog_post",
-      currentState: "proposed",
+      currentState: req.body.currentState || "proposed",
       priorityScore: req.body.priorityScore || 0,
       briefData: req.body.briefData ? JSON.stringify(req.body.briefData) : null,
+      draftData: req.body.draftData ? JSON.stringify(req.body.draftData) : null,
       targetPublishDate: req.body.targetPublishDate || null,
       proposedAt: new Date().toISOString(),
     })
@@ -118,6 +119,15 @@ router.patch("/:itemId", (req, res) => {
         payload: JSON.stringify({ pipelineItemId: itemId }),
         priority: 2,
       }).run();
+    } else if (req.body.currentState === "cmo_review") {
+      // Auto-enqueue image generation when editor approves
+      db.insert(tasks).values({
+        id: nanoid(),
+        siteId,
+        taskType: "generate_images",
+        payload: JSON.stringify({ pipelineItemId: itemId }),
+        priority: 1,
+      }).run();
     } else if (req.body.currentState === "ready_to_publish") {
       db.insert(tasks).values({
         id: nanoid(),
@@ -132,6 +142,25 @@ router.patch("/:itemId", (req, res) => {
   db.update(pipelineItems).set(updates).where(eq(pipelineItems.id, itemId)).run();
   const item = db.select().from(pipelineItems).where(eq(pipelineItems.id, itemId)).get();
   res.json({ data: item });
+});
+
+// Create content request
+router.post("/content-requests", (req, res) => {
+  const db: Db = (req as any).db;
+  const id = nanoid();
+  db.insert(contentRequests)
+    .values({
+      id,
+      siteId: (req.params as any).siteId,
+      requestedTitle: req.body.requestedTitle,
+      requestedContext: req.body.requestedContext || null,
+      requestedByAgent: req.body.requestedByAgent || "writer",
+      status: req.body.status || "pending",
+      fulfilledByBriefId: req.body.fulfilledByBriefId || null,
+    })
+    .run();
+  const request = db.select().from(contentRequests).where(eq(contentRequests.id, id)).get();
+  res.status(201).json({ data: request });
 });
 
 // Content requests

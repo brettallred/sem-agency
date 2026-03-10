@@ -23,7 +23,7 @@ const TASK_AGENT_MAP: Record<string, string> = {
   write_article: "writer",
   edit_article: "editor",
   publish_article: "web_developer",
-  generate_images: "web_developer",
+  generate_images: "image_generator",
   run_health_check: "technical_seo",
   run_weekly_health_report: "technical_seo",
   run_full_audit: "technical_seo",
@@ -52,6 +52,7 @@ const AGENT_MODEL_MAP: Record<string, string> = {
   web_developer: "haiku",
   link_builder: "opus",
   link_outreach: "opus",
+  image_generator: "sonnet",
 };
 
 // Model name to Claude model ID
@@ -253,9 +254,12 @@ function buildAgentPrompt(
   const promptsDir = path.resolve(__dirname, "../../prompts");
   const promptFile = path.join(promptsDir, `${agent.type}.md`);
 
-  // Load the agent's system prompt template
+  // Load the agent's system prompt template (custom prompt overrides base)
   let agentPrompt = "";
-  if (fs.existsSync(promptFile)) {
+  const agentConfig = JSON.parse(agent.config || "{}");
+  if (agentConfig.customPrompt) {
+    agentPrompt = agentConfig.customPrompt;
+  } else if (fs.existsSync(promptFile)) {
     agentPrompt = fs.readFileSync(promptFile, "utf-8");
   } else {
     agentPrompt = `You are the ${agent.name} agent for ${site.domain}. Complete the assigned task.`;
@@ -347,9 +351,10 @@ const AGENT_INTEGRATIONS: Record<string, string[]> = {
   editor: ["SERPAPI_API_KEY"],
   technical_seo: ["PAGESPEED_API_KEY", "AHREFS_MCP_KEY", "GSC_SITE_URL"],
   analytics: ["GA4_PROPERTY_ID", "SERPAPI_API_KEY"],
-  web_developer: ["ECC_BLOG_API_SECRET", "BLOG_API_URL", "CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"],
+  web_developer: ["BLOG_API_SECRET", "BLOG_API_URL", "CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"],
   link_builder: ["AHREFS_MCP_KEY", "SERPAPI_API_KEY"],
   link_outreach: ["SERPAPI_API_KEY"],
+  image_generator: ["GEMINI_API_KEY", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_ACCOUNT_ID", "R2_BUCKET_NAME"],
 };
 
 function buildIntegrationCredentials(db: Db, siteId: string, agentType: string): string {

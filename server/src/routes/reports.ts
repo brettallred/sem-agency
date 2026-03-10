@@ -50,6 +50,26 @@ router.post("/", (req, res) => {
   res.status(201).json({ data: report });
 });
 
+// Create performance log
+router.post("/performance", (req, res) => {
+  const db: Db = (req as any).db;
+  const id = nanoid();
+  db.insert(performanceLogs)
+    .values({
+      id,
+      siteId: (req.params as any).siteId,
+      pipelineItemId: req.body.pipelineItemId || null,
+      articleTitle: req.body.articleTitle,
+      keyword: req.body.keyword,
+      checkType: req.body.checkType || "30d",
+      metrics: JSON.stringify(req.body.metrics || {}),
+      classification: req.body.classification || "on_track",
+    })
+    .run();
+  const log = db.select().from(performanceLogs).where(eq(performanceLogs.id, id)).get();
+  res.status(201).json({ data: log });
+});
+
 // Performance logs
 router.get("/performance", (req, res) => {
   const db: Db = (req as any).db;

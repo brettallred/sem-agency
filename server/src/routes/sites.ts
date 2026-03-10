@@ -15,6 +15,7 @@ const DEFAULT_AGENTS: { type: AgentType; name: string; model: string }[] = [
   { type: "web_developer", name: "Web Developer", model: "haiku" },
   { type: "link_builder", name: "Link Builder", model: "opus" },
   { type: "link_outreach", name: "Link Outreach", model: "opus" },
+  { type: "image_generator", name: "Image Generator", model: "sonnet" },
 ];
 
 const DEFAULT_JOBS = [

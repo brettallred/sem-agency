@@ -26,7 +26,8 @@ export type AgentType =
   | "analytics"
   | "web_developer"
   | "link_builder"
-  | "link_outreach";
+  | "link_outreach"
+  | "image_generator";
 
 export type AgentStatus = "active" | "paused" | "error";
 
@@ -294,6 +295,13 @@ export interface CompetitorSnapshot {
   referringDomainsCount: number | null;
   topKeywords: Record<string, unknown> | null;
   topReferringDomains: Record<string, unknown> | null;
+}
+
+// ---- Agent Prompt ----
+
+export interface AgentPrompt {
+  basePrompt: string;
+  customPrompt: string | null;
 }
 
 // ---- API Response Types ----

@@ -2,7 +2,7 @@
   "name": "sem-agency",
   "version": "0.1.0",
   "private": true,
-  "description": "Autonomous AI SEM Agency \u2014 manage multiple websites with AI-powered SEO agents",
+  "description": "Autonomous AI SEM Agency — manage multiple websites with AI-powered SEO agents",
   "scripts": {
     "dev": "pnpm --filter server dev",
     "dev:ui": "pnpm --filter ui dev",
@@ -13,7 +13,9 @@
     "db:studio": "pnpm --filter @sem-agency/db studio"
   },
   "devDependencies": {
+    "@notionhq/client": "^2.3.0",
     "concurrently": "^9.1.2",
+    "tsx": "^4.21.0",
     "typescript": "^5.7.3"
   },
   "engines": {
