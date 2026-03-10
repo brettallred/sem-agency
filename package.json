@@ -10,7 +10,8 @@
     "build": "pnpm -r build",
     "db:generate": "pnpm --filter @sem-agency/db generate",
     "db:migrate": "pnpm --filter @sem-agency/db migrate",
-    "db:studio": "pnpm --filter @sem-agency/db studio"
+    "db:studio": "pnpm --filter @sem-agency/db studio",
+    "test": "pnpm --filter @sem-agency/server test"
   },
   "devDependencies": {
     "@notionhq/client": "^2.3.0",

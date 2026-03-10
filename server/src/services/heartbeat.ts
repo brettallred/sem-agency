@@ -428,7 +428,7 @@ function runClaude(
     const proc = spawn("claude", ["-p", prompt, "--model", model, "--output-format", "text"], {
       stdio: ["pipe", "pipe", "pipe"],
       timeout: timeoutMs,
-      env: { ...process.env },
+      env: { ...process.env, CLAUDECODE: undefined },
     });
 
     let stdout = "";

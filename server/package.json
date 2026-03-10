@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "start": "tsx src/index.ts"
   },
   "dependencies": {
@@ -13,8 +15,8 @@
     "@sem-agency/shared": "workspace:*",
     "better-sqlite3": "^11.8.1",
     "cors": "^2.8.5",
-    "drizzle-orm": "^0.39.3",
     "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.39.3",
     "express": "^5.1.0",
     "nanoid": "^5.1.2",
     "node-cron": "^3.0.3"
@@ -24,6 +26,7 @@
     "@types/express": "^5.0.2",
     "@types/node-cron": "^3.0.11",
     "tsx": "^4.19.4",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^4.0.18"
   }
 }

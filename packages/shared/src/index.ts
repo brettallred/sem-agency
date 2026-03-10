@@ -242,6 +242,7 @@ export interface ActivityEntry {
   entityType: string;
   entityId: string | null;
   details: Record<string, unknown> | null;
+  resolvedAt: string | null;
   createdAt: string;
 }
 
@@ -303,6 +304,41 @@ export interface AgentPrompt {
   basePrompt: string;
   customPrompt: string | null;
 }
+
+// ---- Chat ----
+
+export interface ChatConversation {
+  id: string;
+  siteId: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatToolCall {
+  name: string;
+  input: Record<string, unknown>;
+  result: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  siteId: string;
+  role: "user" | "assistant";
+  content: string;
+  toolCalls: ChatToolCall[] | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  createdAt: string;
+}
+
+export type ChatStreamEvent =
+  | { type: "text_delta"; delta: string }
+  | { type: "tool_start"; toolName: string; toolInput: Record<string, unknown> }
+  | { type: "tool_result"; toolName: string; result: string }
+  | { type: "message_done"; messageId: string; inputTokens: number; outputTokens: number }
+  | { type: "error"; message: string };
 
 // ---- API Response Types ----
 

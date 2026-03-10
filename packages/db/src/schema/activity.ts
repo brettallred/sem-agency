@@ -14,6 +14,7 @@ export const activityLog = sqliteTable("activity_log", {
   entityType: text("entity_type").notNull(),
   entityId: text("entity_id"),
   details: text("details"), // JSON
+  resolvedAt: text("resolved_at"),
   createdAt: text("created_at")
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

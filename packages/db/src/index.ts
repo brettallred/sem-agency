@@ -7,6 +7,7 @@ import * as tasksSchema from "./schema/tasks";
 import * as seoSchema from "./schema/seo";
 import * as linksSchema from "./schema/links";
 import * as activitySchema from "./schema/activity";
+import * as chatSchema from "./schema/chat";
 
 export const schema = {
   ...sitesSchema,
@@ -16,6 +17,7 @@ export const schema = {
   ...seoSchema,
   ...linksSchema,
   ...activitySchema,
+  ...chatSchema,
 };
 
 export function createDb(url: string) {
@@ -49,3 +51,4 @@ export {
   outreachCampaigns,
 } from "./schema/links";
 export { activityLog } from "./schema/activity";
+export { chatConversations, chatMessages } from "./schema/chat";

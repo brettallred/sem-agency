@@ -1,4 +1,5 @@
-import { Outlet, NavLink, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Outlet, NavLink, useParams, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { sitesApi } from "../api/sites";
 import {
@@ -12,7 +13,9 @@ import {
   Settings,
   Globe,
   KeyRound,
+  MessageSquare,
 } from "lucide-react";
+import { ChatPanel } from "./ChatPanel";
 
 const navItems = [
   { to: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -26,8 +29,40 @@ const navItems = [
   { to: "secrets", label: "API Keys", icon: KeyRound },
 ];
 
+function usePageContext(): string {
+  const location = useLocation();
+  const path = location.pathname;
+
+  // Extract the page segment after /site/:siteId/
+  const match = path.match(/\/site\/[^/]+\/(.+)/);
+  const page = match?.[1] || "dashboard";
+
+  if (page === "dashboard") return "User is viewing the Dashboard with site overview stats";
+  if (page.startsWith("pipeline/")) {
+    const itemId = page.split("/")[1];
+    return `User is viewing pipeline item detail (id: ${itemId})`;
+  }
+  if (page === "pipeline") return "User is viewing the Content Pipeline kanban board";
+  if (page.startsWith("agents/")) {
+    const agentId = page.split("/")[1];
+    return `User is viewing agent detail (id: ${agentId})`;
+  }
+  if (page === "agents") return "User is viewing the Agents overview page";
+  if (page === "issues") return "User is viewing Technical SEO issues";
+  if (page === "links") return "User is viewing Link Building prospects and outreach";
+  if (page === "reports") return "User is viewing Reports";
+  if (page === "activity") return "User is viewing the Activity audit log";
+  if (page === "settings") return "User is viewing Site Settings";
+  if (page === "secrets") return "User is viewing API Keys configuration";
+
+  return `User is on page: ${page}`;
+}
+
 export function Layout() {
   const { siteId } = useParams<{ siteId: string }>();
+  const [chatOpen, setChatOpen] = useState(false);
+  const pageContext = usePageContext();
+
   const { data: siteRes } = useQuery({
     queryKey: ["site", siteId],
     queryFn: () => sitesApi.get(siteId!),
@@ -94,6 +129,26 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
+
+      {/* Floating chat button */}
+      <button
+        onClick={() => setChatOpen(true)}
+        className={`fixed bottom-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 hover:scale-105 active:scale-95 transition-all z-30 flex items-center justify-center ${
+          chatOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <MessageSquare className="w-5 h-5" />
+      </button>
+
+      {/* Chat panel */}
+      {siteId && (
+        <ChatPanel
+          siteId={siteId}
+          pageContext={pageContext}
+          isOpen={chatOpen}
+          onClose={() => setChatOpen(false)}
+        />
+      )}
     </div>
   );
 }

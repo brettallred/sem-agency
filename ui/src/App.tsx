@@ -3,7 +3,7 @@ import { Layout } from "./components/Layout";
 import { SiteSelector } from "./pages/SiteSelector";
 import { Dashboard } from "./pages/Dashboard";
 import { Pipeline } from "./pages/Pipeline";
-import { PipelineDetail } from "./pages/PipelineDetail";
+// PipelineDetail is now inline in the Pipeline kanban sidebar
 import { Agents } from "./pages/Agents";
 import { AgentDetail } from "./pages/AgentDetail";
 import { Issues } from "./pages/Issues";
@@ -21,7 +21,7 @@ export function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="pipeline" element={<Pipeline />} />
-        <Route path="pipeline/:itemId" element={<PipelineDetail />} />
+        <Route path="pipeline/:itemId" element={<Navigate to="../pipeline" replace />} />
         <Route path="agents" element={<Agents />} />
         <Route path="agents/:agentId" element={<AgentDetail />} />
         <Route path="issues" element={<Issues />} />
